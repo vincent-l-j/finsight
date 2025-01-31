@@ -576,13 +576,11 @@ def match_transfers(df: pd.DataFrame) -> pd.DataFrame:
 
 def clean_westpac_accounts(
     filename: str,
-    balances_open_close: dict | None = None,
 ) -> pd.DataFrame:
     """Clean westpac account transaction csv
 
     Args:
         filename (str): name of file
-        balances_open_close (dict | None, optional): opening and closing balances of accounts. Defaults to None.
 
     Returns:
         pd.DataFrame: cleaned and standardised dataframe
@@ -620,68 +618,39 @@ def clean_westpac_accounts(
     return df
 
 
-def clean_offset_account(
-    filename: str,
-    opening_balance: str | None = None,
-    closing_balance: str | None = None,
-) -> pd.DataFrame:
+def clean_offset_account(filename: str) -> pd.DataFrame:
     """Clean the offset account transaction csv
 
     Args:
         filename (str): name of file
-        opening_balance (str | None, optional): opening balance. Defaults to None.
-        closing_balance (str | None, optional): closing balance. Defaults to None.
 
     Returns:
         pd.DataFrame: cleaned and standardised dataframe
     """
-    df = _clean_mortgage_account(
-        filename,
-        opening_balance=opening_balance,
-        closing_balance=closing_balance,
-    )
+    df = _clean_mortgage_account(filename)
 
     return df[column_order_std]
 
 
-def clean_loan_account(
-    filename: str,
-    opening_balance: str | None = None,
-    closing_balance: str | None = None,
-) -> pd.DataFrame:
+def clean_loan_account(filename: str) -> pd.DataFrame:
     """Clean the loan account transaction csv
 
     Args:
         filename (str): name of file
-        opening_balance (str | None, optional): opening balance. Defaults to None.
-        closing_balance (str | None, optional): closing balance. Defaults to None.
 
     Returns:
         pd.DataFrame: cleaned and standardised dataframe
     """
-    df = _clean_mortgage_account(
-        filename,
-        opening_balance=opening_balance,
-        closing_balance=closing_balance,
-    )
+    df = _clean_mortgage_account(filename)
 
     return df[column_order_std]
 
 
-def _clean_mortgage_account(
-    filename: str,
-    opening_balance: str | None = None,
-    closing_balance: str | None = None,
-) -> pd.DataFrame:
+def _clean_mortgage_account(filename: str) -> pd.DataFrame:
     """Clean mortgage account transaction csv without corresponding account data
 
     Args:
         filename (str): name of file
-        opening_balance (str | None, optional): opening balance. Defaults to None.
-        closing_balance (str | None, optional): closing balance. Defaults to None.
-
-    Raises:
-        ValueError: raised when opening or closing balance is not specified
 
     Returns:
         pd.DataFrame: cleaned dataframe without corresponding account data
@@ -694,25 +663,6 @@ def _clean_mortgage_account(
     )
     # drop Debit/Credit column
     df = df.drop(columns="Debit/Credit")
-    # Update balances
-    if opening_balance is not None:
-        # assume all transactions were downloaded
-        df[balance_column] = df.loc[::-1, amount_column].cumsum()[::-1] + Decimal(
-            opening_balance
-        )
-        # check that the calculated balance matches the provided closing balance
-        if closing_balance is not None and df[balance_column][0] != Decimal(
-            closing_balance
-        ):
-            raise ValueError(
-                f"Mismatch between given closing balance, {Decimal(closing_balance)}, and calculated closing balance, {df[balance_column][0]}"
-            )
-    elif closing_balance is not None:
-        cum_amount = df.iloc[:, :].loc[::-1, amount_column].cumsum()[::-1]
-        opening_balance = Decimal(closing_balance) - cum_amount[0]
-        df[balance_column] = cum_amount + opening_balance
-    else:
-        raise ValueError("Please specify either the opening or closing balance.")
 
     # specify account
     df[account_column] = filename.split("/")[-1].split("_")[0]
