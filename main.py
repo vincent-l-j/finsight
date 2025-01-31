@@ -51,11 +51,11 @@ def main():
     df_total = match_transfers(df_total)
     df_total = categorise_transactions(df_total)
     df_total[df_total["Date"] > pd.to_datetime("2024-06-30")].to_csv(
-        f"test_total.csv", index=False
+        f"{dir_files}/test_total.csv", index=False
     )
     df_total[
         (df_total["Date"] > pd.to_datetime("2024-06-30")) & df_total["match_id"].isna()
-    ].to_csv(f"ignore_transfers.csv", index=False)
+    ].to_csv(f"{dir_files}/ignore_transfers.csv", index=False)
 
 
 if __name__ == "__main__":
