@@ -1,12 +1,10 @@
 import pandas as pd
 from utils import (
     categorise_transactions,
-    clean_loan_account,
-    clean_offset_account,
-    clean_westpac_accounts,
     loan_account_id,
     match_transfers,
     offset_account_id,
+    standardise_format,
 )
 
 
@@ -20,15 +18,9 @@ def main():
     df_total = pd.DataFrame()
     # identify which file
     for f in files:
-        if loan_account_id in f:
-            df = clean_loan_account(f)
-        elif offset_account_id in f:
-            df = clean_offset_account(f)
-        elif "Data_export" in f:
-            df = clean_westpac_accounts(f)
-        else:
-            raise ValueError(f"Unrecognised filename: {f}")
-        df_total = pd.concat([x for x in [df, df_total] if not x.empty])
+        df_total = pd.concat(
+            [x for x in [standardise_format(f), df_total] if not x.empty]
+        )
     df_total = match_transfers(df_total)
     df_total = categorise_transactions(df_total)
     df_total[df_total["Date"] > pd.to_datetime("2024-06-30")].to_csv(

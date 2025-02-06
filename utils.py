@@ -574,6 +574,19 @@ def match_transfers(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def standardise_format(f: str) -> pd.DataFrame:
+    if loan_account_id in f:
+        df = clean_loan_account(f)
+    elif offset_account_id in f:
+        df = clean_offset_account(f)
+    elif "Data_export" in f:
+        df = clean_westpac_accounts(f)
+    else:
+        raise ValueError(f"Unrecognised filename: {f}")
+
+    return df
+
+
 def clean_westpac_accounts(
     filename: str,
 ) -> pd.DataFrame:
