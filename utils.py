@@ -292,11 +292,20 @@ def categorise_transactions(df: pd.DataFrame) -> pd.DataFrame:
 
     df[transfer_account_column] = df.apply(category_rules, axis=1)
 
-    return df.sort_values(by=[match_col, transfer_account_column])
+    return df.sort_values(
+        by=[
+            match_col,
+            transfer_account_column,
+            date_column,
+            account_column,
+            description_column,
+            amount_column,
+        ]
+    )
 
 
 def match_transfers(df: pd.DataFrame) -> pd.DataFrame:
-    df = df.sort_values(by=[date_column])
+    df = df.sort_values(by=[date_column, account_column])
     df = df.reset_index().drop(columns="index")
     # new column for counterparty account
     df[transfer_account_column] = None
