@@ -587,6 +587,18 @@ def standardise_format(f: str) -> pd.DataFrame:
     return df
 
 
+def load_data(dir_files: str) -> pd.DataFrame:
+    files = [
+        f"{dir_files}/{loan_account_id}_20250114.csv",
+        f"{dir_files}/{offset_account_id}_20250114.csv",
+        f"{dir_files}/Data_export_13012025.csv",
+    ]
+    df = pd.DataFrame()
+    for f in files:
+        df = pd.concat([x for x in [standardise_format(f), df] if not x.empty])
+    return df
+
+
 def clean_westpac_accounts(
     filename: str,
 ) -> pd.DataFrame:
