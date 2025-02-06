@@ -1,3 +1,6 @@
+from datetime import datetime
+import os
+import re
 import pandas as pd
 from decimal import Decimal
 
@@ -597,11 +600,46 @@ def standardise_format(f: str) -> pd.DataFrame:
 
 
 def load_data(dir_files: str) -> pd.DataFrame:
-    files = [
-        f"{dir_files}/{loan_account_id}_20250114.csv",
-        f"{dir_files}/{offset_account_id}_20250114.csv",
-        f"{dir_files}/Data_export_13012025.csv",
-    ]
+    # Dictionary to store the latest file for each prefix
+    latest_files = {}
+
+    # Regular expressions for different formats
+    # YYYYMMDD
+    pattern_ab = re.compile(
+        r"^("
+        + re.escape(loan_account_id)
+        + r"|"
+        + re.escape(offset_account_id)
+        + r")_(\d{8})"
+    )
+    # DDMMYYYY
+    pattern_c = re.compile(r"^(Data_export)_(\d{8})")
+
+    for file in os.listdir(dir_files):
+        match_ab = pattern_ab.match(file)
+        match_c = pattern_c.match(file)
+
+        if match_ab:
+            prefix, date_str = match_ab.groups()
+            date_obj = datetime.strptime(date_str, "%Y%m%d")  # Convert YYYYMMDD
+
+        elif match_c:
+            prefix, date_str = match_c.groups()
+            date_obj = datetime.strptime(date_str, "%d%m%Y")  # Convert DDMMYYYY
+
+        else:
+            # Skip files that don't match
+            continue
+
+        # Store the most recent file
+        if prefix not in latest_files or date_obj > latest_files[prefix][1]:
+            latest_files[prefix] = (file, date_obj)
+
+    # Extract only filenames
+    files = sorted(
+        [os.path.join(dir_files, file_info[0]) for file_info in latest_files.values()]
+    )
+
     df = pd.DataFrame()
     for f in files:
         df = pd.concat([x for x in [standardise_format(f), df] if not x.empty])
