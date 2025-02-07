@@ -189,6 +189,7 @@ def categorise_transactions(df: pd.DataFrame) -> pd.DataFrame:
         elif description in [
             "OUR LADY OF THE ROSARY ST MARYS AUS",
             "CATHOLIC PARISH OF ST ROOTY HILL AUS",
+            "SCHOENSTATT SISTERS OF MULGOA AUS",
         ]:
             return "Parish Donation"
         elif description.endswith("Groceries Water") or (
@@ -210,8 +211,11 @@ def categorise_transactions(df: pd.DataFrame) -> pd.DataFrame:
         elif description.startswith("PAYMENT BY AUTHORITY") or ("ETOLL" in description):
             return "Tolls"
         elif (
-            description.startswith("WILSON PARKING") and description.endswith("AUS")
-        ) or (description == "Westmead Hospital Westmead AUS"):
+            (description.startswith("WILSON PARKING") and description.endswith("AUS"))
+            or (description == "Westmead Hospital Westmead AUS")
+            or description.startswith("SYD APRT EPARK")
+            or description.startswith("NepeanHospital Kingswood")
+        ):
             return "Parking"
         elif description.startswith(
             "PAYPAL *KOGAN.COM 0390685771"
