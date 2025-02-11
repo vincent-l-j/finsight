@@ -321,7 +321,7 @@ def match_transfers(df: pd.DataFrame) -> pd.DataFrame:
     df[transfer_account_column] = None
     # new column for match id
     df[match_col] = None
-    date_tolerance = pd.Timedelta(days=2)
+    date_tolerance = pd.Timedelta(days=3)
     matched_count = 0
     unmatched_count = 0
     # Match transfer transactions (between westpac accounts)
