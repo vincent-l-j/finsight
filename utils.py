@@ -69,6 +69,7 @@ def categorise_transactions(df: pd.DataFrame) -> pd.DataFrame:
         elif (
             account == fun_fund_id
             or "WEST HQ" in description
+            or description.endswith("Mikazuki eat out 12 JAN 2025")
             or any(
                 description.startswith(x)
                 for x in [
@@ -136,7 +137,9 @@ def categorise_transactions(df: pd.DataFrame) -> pd.DataFrame:
             return "Medicinal Supplements"
         elif "MEDIBANK" in description:
             return "Health Insurance"
-        elif "LUXOLIVING" in description:
+        elif any(
+            description.startswith(x) for x in ["WWW.LUXOLIVING.COM.AU", "BABY BUNTING"]
+        ):
             return "Furnishing"
         elif "Annual Course" in description:
             return "Faith"
